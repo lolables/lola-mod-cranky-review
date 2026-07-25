@@ -34,8 +34,15 @@ acceptance gate.
    and every finding that asserts
    something is missing, ignored, or produces nothing, must survive an explicit
    attempt to refute it, or be downgraded or cut. Reject a report that skipped this
-   pass and send it back.
+   pass and send it back. The gate is symmetric: reject a report both for a shipped
+   finding that failed refutation **and** for a differentiating capability never
+   exercised. If the report reveals the project's headline workflow (the capability its
+   README sells as the reason to use it) was skipped for any reason — including "hard to
+   set up" or "the docs agree" — reject it and send it back to exercise that workflow for
+   real, fixtures included.
 6. **Verify and report.** Confirm the agent wrote
    `./.cranky-review/<YYYY-MM-DD>.md` with the required sections (verdict, P0/P1/P2
    findings, things I did like, top-10 fix list, test environment). Surface the path
-   to the user. The command is not done until that file exists and is well-formed.
+   to the user. The command is not done until that file exists and is well-formed, and
+   confirms the report shows the differentiating workflow was actually exercised
+   (captured commands + output), not deferred.
