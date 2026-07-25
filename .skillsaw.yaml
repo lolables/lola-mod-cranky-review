@@ -1,0 +1,24 @@
+# skillsaw configuration
+# https://github.com/stbenjam/skillsaw
+#
+# Scope: `task lint:content` runs `skillsaw lint --strict` repo-wide (no path
+# argument), so this file excludes directories that are not real module
+# content:
+#   - .taskfiles/scripts/templates/**  — @@NAME@@/@@DESC@@ placeholder tokens, rendered
+#     into real files by .taskfiles/scripts/lib/scaffold.sh before a user ever sees them.
+#   - test/fixtures/**      — intentionally-invalid modules exercised by
+#     test/lint-structure.bats; they must stay broken to prove the structural
+#     linter catches them.
+#
+# module/ itself is NOT excluded and must pass on its own merits.
+#
+# `version` must track the skillsaw ruleset you want to enforce: without it,
+# skillsaw assumes 0.6.0 and silently disables every rule added since, which is
+# a much weaker gate than it looks. The linter runs as `skillsaw@latest` (see
+# Taskfile.yml `lint:content`), so keep this in sync with whatever `skillsaw
+# @latest` currently resolves to.
+version: "0.17.0"
+
+exclude:
+  - ".taskfiles/scripts/templates/**"
+  - "test/fixtures/**"

@@ -1,0 +1,82 @@
+version: '3'
+
+includes:
+  new:
+    taskfile: .taskfiles/new.yml
+
+vars:
+  # MODULE is the module's identity for the quality gates (init/test/cleanroom).
+  # `task init` rewrites this line to your module name. NAME/DESC/KIND are the
+  # per-invocation inputs for init and new:* — left empty so the scripts prompt
+  # for anything you don't pass on the command line.
+  MODULE: cranky-review
+  NAME: '{{.NAME | default ""}}'
+  DESC: '{{.DESC | default ""}}'
+  MODE: '{{.MODE | default "human"}}'
+  CONTAINER_ENGINE:
+    sh: command -v podman >/dev/null 2>&1 && echo podman || { command -v docker >/dev/null 2>&1 && echo docker || echo ""; }
+  IMAGE: lola-mod-cleanroom
+
+tasks:
+  default:
+    silent: true
+    cmd: |
+      task --list 2>/dev/null
+
+  init:
+    desc: 'Graduate the template into your module (prompts if NAME/DESC omitted)'
+    cmd: bash "{{.ROOT_DIR}}/.taskfiles/scripts/init.sh" --name "{{.NAME}}" --desc "{{.DESC}}"
+
+  lint:
+    desc: Structural lint of the module
+    cmd: bash "{{.ROOT_DIR}}/.taskfiles/scripts/lint-structure.sh" --module .
+
+  lint:content:
+    desc: Content-quality lint with skillsaw (needs uvx)
+    cmds:
+      - |
+        if ! command -v uvx >/dev/null 2>&1; then
+          echo "skillsaw needs uvx (from uv). Install uv or skip content lint." >&2; exit 1
+        fi
+        # skillsaw@latest so a stale uvx cache can't pin us to an older linter;
+        # keep .skillsaw.yaml `version:` in sync with the latest release.
+        uvx skillsaw@latest lint --strict .
+
+  test:
+    desc: 'Host install-verify at both scopes. MODE=llm for errors-only.'
+    cmds:
+      - mkdir -p .test-output
+      - bash "{{.ROOT_DIR}}/.taskfiles/scripts/verify-lola-module.sh" --module . --name {{.MODULE}} --scope user
+      - bash "{{.ROOT_DIR}}/.taskfiles/scripts/verify-lola-module.sh" --module . --name {{.MODULE}} --scope project
+
+  check:
+    desc: Run all quality gates (structural lint + content lint + install verify)
+    cmds:
+      - task: lint
+      - task: lint:content
+      - task: test
+
+  cleanroom:build:
+    desc: Build the UBI10 cleanroom image (podman preferred, docker fallback)
+    preconditions:
+      - sh: '[ -n "{{.CONTAINER_ENGINE}}" ]'
+        msg: 'No container engine found. Install podman (preferred) or docker.'
+    cmds:
+      - 'echo "Using container engine: {{.CONTAINER_ENGINE}}"'
+      - '{{.CONTAINER_ENGINE}} build -t {{.IMAGE}} -f Containerfile .'
+
+  cleanroom:
+    desc: Build + install-verify inside the container at both scopes
+    deps: [cleanroom:build]
+    cmds:
+      - |
+        {{.CONTAINER_ENGINE}} run --rm -v "$PWD:/work:ro,Z" {{.IMAGE}} -c '
+          set -e
+          cp -R /work /tmp/mod && cd /tmp/mod
+          bash .taskfiles/scripts/verify-lola-module.sh --module . --name {{.MODULE}} --scope user
+          bash .taskfiles/scripts/verify-lola-module.sh --module . --name {{.MODULE}} --scope project
+        '
+
+  clean:
+    desc: Remove test output
+    cmd: rm -rf .test-output

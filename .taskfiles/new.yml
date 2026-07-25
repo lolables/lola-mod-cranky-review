@@ -1,0 +1,23 @@
+version: '3'
+
+vars:
+  NAME: '{{.NAME | default ""}}'
+  DESC: '{{.DESC | default ""}}'
+  KIND: '{{.KIND | default "auto"}}'
+
+tasks:
+  default:
+    silent: true
+    cmd: task new --list
+
+  skill:
+    desc: 'Add a skill (prompts if NAME/DESC omitted; KIND=auto|explicit)'
+    cmd: bash "{{.ROOT_DIR}}/.taskfiles/scripts/new-skill.sh" --name "{{.NAME}}" --desc "{{.DESC}}" --kind "{{.KIND}}"
+
+  agent:
+    desc: 'Add an agent (prompts if NAME/DESC omitted)'
+    cmd: bash "{{.ROOT_DIR}}/.taskfiles/scripts/new-agent.sh" --name "{{.NAME}}" --desc "{{.DESC}}"
+
+  mcp:
+    desc: 'Create a starter mcps.json (prompts if NAME omitted; defaults to server)'
+    cmd: bash "{{.ROOT_DIR}}/.taskfiles/scripts/new-mcp.sh" --name "{{.NAME}}"

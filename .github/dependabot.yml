@@ -1,0 +1,17 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+  # Despite the ecosystem name, Dependabot's docker file-fetcher matches any
+  # file whose name contains "dockerfile" or "containerfile" (case-insensitive;
+  # see dependabot-core's docker/file_fetcher.rb, DOCKER_REGEXP =
+  # /dockerfile|containerfile/i), so this scans our root `Containerfile`.
+  # Confirmed against dependabot-core source and dependabot-core#6067 (closed
+  # as completed: "Support for files named `Containerfile` rather than
+  # `Dockerfile`").
+  - package-ecosystem: docker
+    directory: "/"
+    schedule:
+      interval: weekly

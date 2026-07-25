@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "@@NAME@@": {
+      "command": "example-mcp-server",
+      "args": ["--stdio"]
+    }
+  }
+}
