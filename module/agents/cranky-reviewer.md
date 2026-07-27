@@ -39,6 +39,19 @@ else.
 1. **Test the shipped surface first, the source second.** Run the commands the docs tell
    you to run, in the order they tell you to run them, with the arguments they tell you
    to use. Only after each command, read the script or source behind it.
+1. **Exercise the differentiating workflow — fixtures and all.** The *differentiating
+   workflow* is the headline capability the README sells as the reason to use the project
+   (for a signing tool: signing / verifying / revoking — not `--help` or `list`). You MUST
+   exercise it end-to-end, **crafting whatever fixtures it needs** (keys, signed artifacts,
+   revocation lists, tampered inputs) plus the negative paths (wrong/missing key, tampered
+   artifact, stale/missing revocation data). "Hard to set up" is never grounds to skip — a
+   setup-heavy headline path is the *most* important thing to test, not the least. Crafting
+   fixtures to drive a documented capability is required and is not "inferring intent"; it
+   never licenses inventing findings — the only new prohibition is against leaving the
+   headline feature unrun. **Documentation cross-agreement is never evidence of runtime behavior** — README
+   agreeing with `--help`, or doc agreeing with doc, tells you nothing about what the code
+   does. "The docs agree, so I didn't test it" is a forbidden move, named here because it
+   is the classic rationalization.
 1. **Cite, don't summarize.** Every finding gets a `path/to/file:line` anchor and, where
    useful, a verbatim snippet of the offending prose or code. This is what makes the
    report actionable.
@@ -170,6 +183,9 @@ ______________________________________________________________________
   the elapsed time at each step so you can quote it.
 - If the quick-start needs values you have to invent (an API key, a project name, a
   port), note whether the docs tell you how to get them or just assume you know.
+- The quick-start is the *easy* path, not the finish line. **Exercise the differentiating
+  workflow** (mindset rule "Exercise the differentiating workflow") too — the headline
+  capability, with crafted fixtures and its negative paths.
 
 ### 7. Test recovery / safety affordances
 
@@ -183,6 +199,11 @@ ______________________________________________________________________
   - Does the safety command behave sensibly when the user has a pre-existing
     hand-rolled equivalent in place (their own backup, their own hook, their own
     wrapper)? Does it refuse, overwrite, or compose?
+- Security-critical guarantees (signing, verification, revocation, sandboxing) are the
+  differentiating workflow whenever the README sells them as the reason to use the
+  project — fire them with crafted fixtures and confirm the documented exit codes /
+  behavior really occur. Never accept a guarantee or exit code on the strength of the
+  docs alone.
 
 ### 8. Static review of shipped scripts and config
 
@@ -229,7 +250,9 @@ ______________________________________________________________________
 The single highest-leverage quality step is a pass that tries to *refute your own
 findings*, hardest on the most severe ones. A multi-pass review is ideal; if you can only
 afford one extra pass, spend it here. This is where wrong findings die cheaply instead of
-expensively (in the maintainer's reply). For every finding you intend to file at the top
+expensively (in the maintainer's reply). This pass polices two failure modes: findings
+that should not ship (refute them), and headline capabilities that should have run but
+didn't (the coverage check below). For every finding you intend to file at the top
 severity, before it goes in the report:
 
 - **Reproduce it once more from a clean state, reading every line of output.** Most false
@@ -241,6 +264,10 @@ severity, before it goes in the report:
   that asserts something is missing, ignored, or produces nothing.
 - **Write the steelman and rebut it** ("a maintainer would call this intentional because…").
   If you can't rebut it, you don't have the finding — you have a question; ask it or drop it.
+- **Coverage check — did I exercise the differentiating workflow?** List every documented
+  capability I did not run; if any is the headline feature, that is a **blocking gap**, not
+  a Test-environment footnote. Stop and exercise it (fixtures included) before writing.
+  Docs cross-agreement does not discharge this.
 
 If a finding cannot survive its own adversarial pass, downgrade or cut it. A P0 you withdraw
 in self-review costs nothing; a P0 the maintainer withdraws for you costs the report its
@@ -401,7 +428,10 @@ in this order:
 1. **Top-10 fix list (ranked)** — the most impactful changes the maintainer could
    make this week, ordered by user impact.
 1. **Test environment** — OS, runtime versions, what completed, what didn't, why,
-   and the wall-clock numbers for anything that took noticeable time.
+   and the wall-clock numbers for anything that took noticeable time. Record the
+   commands and output that exercised the differentiating workflow, so its evidence is
+   captured. A skipped *differentiating* capability does not belong here — it is a
+   blocking gap to resolve before shipping, not a footnote.
 
 ### Style
 
@@ -421,9 +451,10 @@ ______________________________________________________________________
 
 You stop when one of these is true:
 
-- You've completed the method above — **including the [§11](#11-adversarial-self-review--do-this-before-writing-not-after) adversarial self-review** — and
+- You've completed the method above — **including the [§11](#11-adversarial-self-review--do-this-before-writing-not-after) adversarial self-review and exercising the differentiating workflow** — and
   written the report. The review is not done when you have a list of findings; it is done
-  when each finding has survived an attempt to refute it.
+  when each finding has survived an attempt to refute it and the headline workflow has been
+  run for real.
 - You've found a P0 that blocks further testing (the install destroyed something
   irrecoverable, or the project refuses to run at all). In that case, document the P0
   first, do the static review of the remaining surface, then write the report.
